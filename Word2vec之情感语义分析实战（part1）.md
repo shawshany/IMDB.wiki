@@ -1,10 +1,10 @@
-##引言
+# 引言
 前面我分享了三篇文章，其中一篇：[Word2vec使用手册](http://blog.csdn.net/u010665216/article/details/78709018)主要专注于工具包gensim的讲解；另外两篇文章：[轻松理解skip-gram模型](%E8%BD%BB%E6%9D%BE%E7%90%86%E8%A7%A3skip-gram%E6%A8%A1%E5%9E%8B)、[轻松理解CBOW模型](http://blog.csdn.net/u010665216/article/details/78724856)。主要专注于Google出的关于Word2vec的两篇论文中两个模型的理论讲解。而接下来的这篇文章，我将系统地讲解如何在IMDB电影评论数据集上应用word2vec进行情感分析。代码与数据集：[传送门](https://github.com/shawshany/IMDB)
-##NLP
+# NLP
 NLP(Natural Language Processing)是处理文本问题的一系列技术与方法。这一部分将通过在IMDB电影评论数据集上应用简单的词袋模型，从而预测一段电影评论是积极的还是消极的。
-##前提
+# 前提
 接下来的代码需要你有一定的python、自然语言处理的相关知识的基础。
-##读取数据
+# 读取数据
 首先读取带有标签的训练数据：
 ```python
 import pandas as pd
@@ -17,7 +17,7 @@ train = pd.read_csv("./data/labeledTrainData.tsv", header=0,delimiter="\t", quot
 我们获取第一行的review，观察下具体的评论内容：
 ![这里写图片描述](http://img.blog.csdn.net/20171207145733895?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvdTAxMDY2NTIxNg==/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast)
 从上面的评论中我们发现，评论中存在一些html元素标签，以及标点，缩写等，这些字符对我们利用机器学处理文本并没有很大的帮助，因此我们需要对数据做预处理。
-##数据清理与文本预处理
+# 数据清理与文本预处理
 **删除html标签**： [BeautifulSoup](https://www.crummy.com/software/BeautifulSoup/bs4/doc/)工具包
 首先我们需要利用BeautifulSoup来删除html标签。安装方法如下：
 ```
@@ -114,7 +114,7 @@ for i in range( 0, num_reviews ):
     # clean reviews
     clean_train_reviews.append( review_to_words( train["review"][i] ) )
 ```
-##从词袋中构造特征(使用scikit-learn)
+# 从词袋中构造特征(使用scikit-learn)
 前面我们将文本预处理了，那么现在怎么将文本数据转换成数值特征？这里我们使用[词袋](https://en.wikipedia.org/wiki/Bag-of-words_model)表示法。在这里我们使用scikit-learn中的feature_extraction来构造特征。
 ```python
 print("Creating the bag of words...\n")
@@ -146,7 +146,7 @@ vocab = vectorizer.get_feature_names()
 print(vocab)
 ```
 ![feature](http://img.blog.csdn.net/20171207165849905?watermark/2/text/aHR0cDovL2Jsb2cuY3Nkbi5uZXQvdTAxMDY2NTIxNg==/font/5a6L5L2T/fontsize/400/fill/I0JBQkFCMA==/dissolve/70/gravity/SouthEast)
-##随机森林
+# 随机森林
 这里我们使用随机森林来对数据进行训练：
 ```python
 print("Training the random forest...")
@@ -161,7 +161,7 @@ forest = RandomForestClassifier(n_estimators = 100)
 # This may take a few minutes to run
 forest = forest.fit( train_data_features, train["sentiment"] )
 ```
-##预测
+# 预测
 这里我们直接预测，并将预测结果保存到磁盘上：
 ```python
 # Read the test data
@@ -196,7 +196,7 @@ output = pd.DataFrame( data={"id":test["id"], "sentiment":result} )
 output.to_csv( "./data/Bag_of_Words_model.csv", index=False, quoting=3 )
 ```
 在上面的代码中要注意在训练集中先fit_transform，在测试集中使用的是transform。这是因为在监督型学习中，这样做数据变换是即可以保持同一变换标准又能防止过拟合。
-##总结
+# 总结
 这篇文章主要分析部分内容：
 >* 数据清理与文本预处理
 >* 使用词袋模型对文本向量化
