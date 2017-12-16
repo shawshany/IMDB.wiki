@@ -1,4 +1,4 @@
-#引言
+# 引言
 这一部分的内容主要是衔接前面分享的一篇文章：[Word2vec之情感语义分析实战（part1）](http://blog.csdn.net/u010665216/article/details/78741159)做进一步深入探讨。在本次文章中，我们将把重心放在使用Word2Vec算法创建的词向量表达上去。
 
 
@@ -12,11 +12,11 @@ Word2Vec不需要标签来创建有意义的表示。这很有用，因为现实
 
 关于Word2Vec理论内容及工具包使用的文章链接在[Word2vec之情感语义分析实战（part1）](http://blog.csdn.net/u010665216/article/details/78741159)中的引言部分都给出了。
 代码与数据集：[传送门](https://github.com/shawshany/IMDB)
-#在python中使用word2vec
+# 在python中使用word2vec
 在python中，我们将直接使用工具包gensim，里面很好的实现了word2vec。如果你还没有安装gensim工具包，请参考：[Word2vec使用手册](http://blog.csdn.net/u010665216/article/details/78709018)这里有指导如何安装及相关实现。
 
 虽然Word2Vec不需要像许多深度学习算法那样需要图形处理单元(gpu)，但它是计算密集型的。谷歌版本和Python版本都依赖于多线程(在计算机上并行运行多个进程以节省时间)。为了在合理的时间内训练模型，您需要安装cython([安装方法](http://docs.cython.org/en/latest/src/quickstart/install.html))。
-#准备训练模型
+# 准备训练模型
 现在我们来了解下相关细节。首先我们和Part1中一样利用pandas来读入数据。但是与Part1不同的是，在这里我们读入无标签的训练数据：**unlabeledTrain.tsv**该文件中包含了50000个无标签的评论。
 ```python
 import pandas as pd
@@ -116,7 +116,7 @@ print(sentences[1])
 ['with', 'all', 'this', 'stuff', 'going', 'down', 'at', 'the', 'moment', 'with', 'mj', 'i', 've', 'started', 'listening', 'to', 'his', 'music', 'watching', 'the', 'odd', 'documentary', 'here', 'and', 'there', 'watched', 'the', 'wiz', 'and', 'watched', 'moonwalker', 'again']
 ['maybe', 'i', 'just', 'want', 'to', 'get', 'a', 'certain', 'insight', 'into', 'this', 'guy', 'who', 'i', 'thought', 'was', 'really', 'cool', 'in', 'the', 'eighties', 'just', 'to', 'maybe', 'make', 'up', 'my', 'mind', 'whether', 'he', 'is', 'guilty', 'or', 'innocent']
 
-#训练并保存模型
+# 训练并保存模型
 有了被解析的句子列表后，我们就能很好地训练模型了。由于模型参数很多，我们选择了一些在论文中出现的重要的参数：
 >* sg 定义了训练算法. 默认 (sg=0), CBOW 被使用. 否则 (sg=1), skip-gram 被使用
 >* hs = 1, 层次化 softmax 将会被应用到模型训练中. 默认情况是被设置为0
@@ -155,7 +155,7 @@ model.init_sims(replace=True)
 model_name = "300features_40minwords_10context"
 model.save(model_name)
 ```
-#探索模型结果
+# 探索模型结果
 我们根据前面模型，我们可以来分析下模型的结果，比如说我们使用函数doesnt_match来找到一个句子中那个单词与其他单词最不相似：
 ```python
 model.doesnt_match("man woman child kitchen".split())
@@ -189,5 +189,5 @@ model.most_similar("man")
  ('millionaire', 0.5033103227615356),
  ('chap', 0.49126410484313965)]
 
-#总结
+# 总结
 到目前为止，我们有了一个合理不错的语义模型，至少和词袋一样好。但是我们如何使用这些花哨的分布式单词向量来进行监督学习呢?接下来我将会在Part3中分享相应的应用。
